@@ -1,0 +1,125 @@
+<div class="payment-container">
+  <h2 class="payment-title">
+    <mat-icon>payment</mat-icon>
+    Método de Pago
+  </h2>
+
+  <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+    <!-- Payment Method Selection -->
+    <div class="payment-methods">
+      <mat-card 
+        class="method-card" 
+        [class.selected]="selectedMethod === 'paypal'"
+        (click)="selectMethod('paypal')"
+      >
+        <mat-card-content>
+          <div class="method-content">
+            <mat-icon class="method-icon">account_balance_wallet</mat-icon>
+            <div>
+              <h3>PayPal</h3>
+              <p>Pago seguro con PayPal</p>
+            </div>
+            <mat-radio-button 
+              formControlName="payment_method" 
+              value="paypal"
+              (click)="$event.stopPropagation()"
+            ></mat-radio-button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card 
+        class="method-card" 
+        [class.selected]="selectedMethod === 'bank_transfer'"
+        (click)="selectMethod('bank_transfer')"
+      >
+        <mat-card-content>
+          <div class="method-content">
+            <mat-icon class="method-icon">account_balance</mat-icon>
+            <div>
+              <h3>Transferencia Bancaria</h3>
+              <p>Depósito o transferencia con comprobante</p>
+            </div>
+            <mat-radio-button 
+              formControlName="payment_method" 
+              value="bank_transfer"
+              (click)="$event.stopPropagation()"
+            ></mat-radio-button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Bank Transfer Form -->
+    <div *ngIf="selectedMethod === 'bank_transfer'" class="bank-transfer-form">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Información de Transferencia</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="bank-info">
+            <p><strong>Banco:</strong> Banco del Pichincha</p>
+            <p><strong>Cuenta:</strong> 1234567890</p>
+            <p><strong>Tipo:</strong> Corriente</p>
+            <p><strong>Beneficiario:</strong> MoviPass S.A.</p>
+            <p class="amount-info"><strong>Monto a transferir:</strong> ${{ getFormattedAmount() }}</p>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Subir Comprobante</mat-label>
+            <input 
+              type="file" 
+              accept="image/*,.pdf" 
+              (change)="onVoucherSelected($event)"
+              #voucherInput
+            />
+            <mat-icon matPrefix>attach_file</mat-icon>
+          </mat-form-field>
+
+          <div *ngIf="voucherPreview" class="voucher-preview">
+            <img *ngIf="voucherPreview.startsWith('data:image')" [src]="voucherPreview" alt="Comprobante" />
+            <p *ngIf="!voucherPreview.startsWith('data:image')">{{ voucherFile?.name }}</p>
+            <button mat-icon-button (click)="removeVoucher()" type="button">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Payment Summary -->
+    <div class="payment-summary">
+      <mat-card>
+        <mat-card-content>
+          <h3>Resumen de Pago</h3>
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>${{ getFormattedAmount() }}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total a Pagar:</span>
+            <span>${{ getFormattedAmount() }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="payment-actions">
+      <button mat-raised-button type="button" (click)="onCancel.emit()" [disabled]="processing">
+        Cancelar
+      </button>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        type="submit" 
+        [disabled]="paymentForm.invalid || processing || (selectedMethod === 'bank_transfer' && !voucherFile)"
+      >
+        <mat-spinner *ngIf="processing" diameter="20" class="inline-spinner"></mat-spinner>
+        <mat-icon *ngIf="!processing">check_circle</mat-icon>
+        {{ processing ? 'Procesando...' : 'Confirmar Pago' }}
+      </button>
+    </div>
+  </form>
+</div>
+

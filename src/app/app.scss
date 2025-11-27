@@ -1,0 +1,15 @@
+/* empty */
+:root{ --app-bg:#f5f7fb; --card-bg:#ffffff }
+
+body{ background:var(--app-bg); margin:0; font-family: Roboto, 'Helvetica Neue', Arial, sans-serif }
+
+.app-header{ height:56px; display:flex; align-items:center; padding:0 16px; background:#ffffff; border-bottom:1px solid #eee; font-weight:600 }
+
+.app-main{ padding:16px }
+
+.dashboard-shell{ display:flex; gap:16px }
+.sidebar{ width:220px; background:#fff; border:1px solid #eee; padding:12px; border-radius:6px }
+.main{ flex:1 }
+
+/* small helper for top-level centered pages */
+.centered { display:flex; justify-content:center; align-items:center; min-height:60vh }
