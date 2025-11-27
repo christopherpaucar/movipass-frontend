@@ -1,0 +1,57 @@
+<div class="seat-layout-container">
+  <div class="bus-header">
+    <div class="driver-area">
+      <mat-icon>airline_seat_recline_normal</mat-icon>
+      <span>Conductor</span>
+    </div>
+  </div>
+
+  <div class="seat-layout">
+    <div *ngFor="let row of seatRows; let rowIndex = index" class="seat-row">
+      <div class="row-number">{{ rowIndex + 1 }}</div>
+      <div class="seats-in-row">
+        <div
+          *ngFor="let seat of row"
+          class="seat"
+          [class.available]="seat.available && !seat.selected"
+          [class.occupied]="!seat.available"
+          [class.selected]="seat.selected"
+          [class.vip]="seat.type === 'vip'"
+          [class.semi-cama]="seat.type === 'semi-cama'"
+          (click)="onSeatClick(seat)"
+          [title]="getSeatTooltip(seat)"
+        >
+          <span class="seat-number">{{ seat.number }}</span>
+          <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+        </div>
+      </div>
+      <div class="aisle" *ngIf="rowIndex === getMiddleRow()">
+        <span>Pasillo</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-seat available"></div>
+      <span>Disponible</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-seat occupied"></div>
+      <span>Ocupado</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-seat selected"></div>
+      <span>Seleccionado</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-seat vip"></div>
+      <span>VIP</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-seat semi-cama"></div>
+      <span>Semi-Cama</span>
+    </div>
+  </div>
+</div>
+

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 export interface Cooperative { id: string; name: string; logo?: string; colors?: { primary?: string; accent?: string } }
 export interface Bus { id: string; cooperativeId: string; plate: string; model?: string; seatsLayout?: any }
-export interface Frequency { id: string; cooperativeId: string; origin: string; destination: string; time: string }
+export interface Frequency { id: string; cooperativeId: string; origin: string; destination: string; time: string; stops?: string[] }
 
 const LS_KEY = 'movipass_mock';
 

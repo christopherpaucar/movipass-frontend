@@ -1,0 +1,52 @@
+.settings-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.settings-page h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 24px;
+}
+
+.settings-card {
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.settings-card h2 {
+  margin: 0 0 24px 0;
+  color: #1e40af;
+}
+
+.settings-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.color-picker {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.color-picker mat-form-field {
+  flex: 1;
+}
+
+.logo-upload {
+  margin-bottom: 24px;
+}
+
+.logo-preview {
+  margin-top: 16px;
+}
+
+.logo-preview img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+}
+

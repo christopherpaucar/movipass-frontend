@@ -1,0 +1,431 @@
+<div class="ticket-sales-page animate-fade-in">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <mat-icon class="header-icon">confirmation_number</mat-icon>
+      </div>
+      <div>
+        <h1>Venta de Boletos</h1>
+        <p class="subtitle">Sistema de venta para oficinistas</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-badge">
+        <mat-icon>event_seat</mat-icon>
+        <span>{{ selectedSeats.length }} Asiento(s)</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-stepper [linear]="true" #stepper class="sales-stepper">
+    <!-- Paso 1: Búsqueda de Viaje -->
+    <mat-step [stepControl]="searchForm" [completed]="selectedTrip !== null">
+      <ng-template matStepLabel>
+        <div class="step-label">
+          <mat-icon>search</mat-icon>
+          <span>Buscar Viaje</span>
+        </div>
+      </ng-template>
+      
+      <div class="step-content">
+        <mat-card class="search-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>route</mat-icon>
+              Seleccionar Ruta y Fecha
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="searchForm" class="search-form">
+              <div class="search-grid">
+                <mat-form-field appearance="outline" class="search-field">
+                  <mat-label>Ciudad Origen</mat-label>
+                  <mat-select formControlName="origin" required>
+                    <mat-option *ngFor="let city of cities" [value]="city">
+                      <div class="city-option">
+                        <mat-icon>place</mat-icon>
+                        <span>{{ city }}</span>
+                      </div>
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matPrefix>location_on</mat-icon>
+                </mat-form-field>
+
+                <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+
+                <mat-form-field appearance="outline" class="search-field">
+                  <mat-label>Ciudad Destino</mat-label>
+                  <mat-select formControlName="destination" required>
+                    <mat-option *ngFor="let city of cities" [value]="city">
+                      <div class="city-option">
+                        <mat-icon>place</mat-icon>
+                        <span>{{ city }}</span>
+                      </div>
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matPrefix>location_on</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="search-field date-field">
+                  <mat-label>Fecha de Viaje</mat-label>
+                  <input matInput [matDatepicker]="picker" formControlName="date" required>
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-icon matPrefix>calendar_today</mat-icon>
+                </mat-form-field>
+              </div>
+
+              <button 
+                mat-flat-button 
+                color="primary" 
+                class="search-button"
+                (click)="searchTrips()" 
+                [disabled]="searchForm.invalid || searching">
+                <mat-spinner diameter="20" *ngIf="searching" class="button-spinner"></mat-spinner>
+                <mat-icon *ngIf="!searching">search</mat-icon>
+                <span>{{ searching ? 'Buscando...' : 'Buscar Viajes Disponibles' }}</span>
+              </button>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Resultados de Búsqueda -->
+        <div *ngIf="availableTrips.length > 0" class="trips-results animate-slide-in">
+          <h3 class="results-title">
+            <mat-icon>directions_bus</mat-icon>
+            Viajes Disponibles ({{ availableTrips.length }})
+          </h3>
+          <div class="trips-grid">
+            <mat-card 
+              *ngFor="let trip of availableTrips; let i = index" 
+              class="trip-card animate-scale-in"
+              [style.animation-delay]="(i * 0.1) + 's'"
+              [class.selected]="selectedTrip?.id === trip.id"
+              (click)="selectTrip(trip)">
+              <mat-card-content>
+                <div class="trip-header">
+                  <div class="trip-route">
+                    <div class="route-point">
+                      <mat-icon class="route-icon origin">radio_button_checked</mat-icon>
+                      <span class="city-name">{{ trip.origin }}</span>
+                    </div>
+                    <div class="route-line">
+                      <mat-icon>arrow_forward</mat-icon>
+                    </div>
+                    <div class="route-point">
+                      <mat-icon class="route-icon destination">place</mat-icon>
+                      <span class="city-name">{{ trip.destination }}</span>
+                    </div>
+                  </div>
+                  <div class="trip-badge" [class.vip]="trip.type === 'VIP'">
+                    {{ trip.type || 'Normal' }}
+                  </div>
+                </div>
+                
+                <mat-divider></mat-divider>
+
+                <div class="trip-details">
+                  <div class="detail-item">
+                    <mat-icon>schedule</mat-icon>
+                    <div>
+                      <span class="detail-label">Hora de Salida</span>
+                      <span class="detail-value">{{ trip.time }}</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <mat-icon>business</mat-icon>
+                    <div>
+                      <span class="detail-label">Cooperativa</span>
+                      <span class="detail-value">{{ trip.cooperative }}</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <mat-icon>directions_bus</mat-icon>
+                    <div>
+                      <span class="detail-label">Bus</span>
+                      <span class="detail-value">{{ trip.bus }}</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <mat-icon>event_seat</mat-icon>
+                    <div>
+                      <span class="detail-label">Asientos Disponibles</span>
+                      <span class="detail-value available">{{ trip.availableSeats }} / {{ trip.totalSeats }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="trip-footer">
+                  <div class="price-section">
+                    <span class="price-label">Precio por persona</span>
+                    <span class="price-value">${{ formatPrice(trip.price) }}</span>
+                  </div>
+                  <button 
+                    mat-flat-button 
+                    color="primary" 
+                    class="select-button"
+                    (click)="selectTrip(trip); $event.stopPropagation()">
+                    <mat-icon>check_circle</mat-icon>
+                    Seleccionar
+                  </button>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+
+        <div *ngIf="searchPerformed && availableTrips.length === 0" class="no-results">
+          <mat-icon>search_off</mat-icon>
+          <h3>No se encontraron viajes</h3>
+          <p>Intenta con otra fecha o ruta</p>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- Paso 2: Selección de Asientos -->
+    <mat-step [stepControl]="passengerForm" [completed]="selectedSeats.length > 0 && passengersValid()">
+      <ng-template matStepLabel>
+        <div class="step-label">
+          <mat-icon>event_seat</mat-icon>
+          <span>Seleccionar Asientos</span>
+          <mat-chip *ngIf="selectedSeats.length > 0" class="step-badge">{{ selectedSeats.length }}</mat-chip>
+        </div>
+      </ng-template>
+      
+      <div class="step-content" *ngIf="selectedTrip">
+        <mat-card class="trip-summary-card">
+          <div class="summary-header">
+            <div>
+              <h3>{{ selectedTrip.origin }} → {{ selectedTrip.destination }}</h3>
+              <p>{{ selectedTrip.time }} - {{ selectedTrip.cooperative }}</p>
+            </div>
+            <div class="summary-price">
+              <span>${{ formatPrice(selectedTrip.price) }}</span>
+            </div>
+          </div>
+        </mat-card>
+
+        <mat-card class="seat-selection-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>airline_seat_recline_normal</mat-icon>
+              Selección de Asientos
+            </mat-card-title>
+            <mat-card-subtitle>
+              Haz clic en los asientos disponibles para seleccionarlos
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <app-seat-layout
+              [layout]="getSeatLayout()"
+              [selectable]="true"
+              (seatSelected)="onSeatSelected($event)"
+              (seatDeselected)="onSeatSelected($event)">
+            </app-seat-layout>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Formulario de Pasajeros -->
+        <div *ngIf="selectedSeats.length > 0" class="passengers-section animate-slide-in">
+          <mat-card class="passengers-card">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>people</mat-icon>
+                Datos de Pasajeros ({{ selectedSeats.length }})
+              </mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <form [formGroup]="passengerForm">
+                <div formArrayName="passengers" class="passengers-list">
+                  <div 
+                    *ngFor="let passenger of passengersArray.controls; let i = index" 
+                    [formGroupName]="i"
+                    class="passenger-card animate-scale-in"
+                    [style.animation-delay]="(i * 0.05) + 's'">
+                    <div class="passenger-header">
+                      <div class="seat-badge">
+                        <mat-icon>event_seat</mat-icon>
+                        <span>Asiento {{ getSeatNumber(selectedSeats[i]) }}</span>
+                      </div>
+                      <button 
+                        mat-icon-button 
+                        type="button"
+                        color="warn" 
+                        (click)="removePassenger(i)"
+                        matTooltip="Quitar asiento">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+
+                    <div class="passenger-form-grid">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Nombre Completo</mat-label>
+                        <input matInput formControlName="name" required placeholder="Ej: Juan Pérez">
+                        <mat-icon matPrefix>person</mat-icon>
+                        <mat-error *ngIf="passenger.get('name')?.hasError('required')">
+                          Nombre requerido
+                        </mat-error>
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>CI / DNI</mat-label>
+                        <input matInput formControlName="dni" required placeholder="Ej: 1234567890" maxlength="10">
+                        <mat-icon matPrefix>badge</mat-icon>
+                        <mat-error *ngIf="passenger.get('dni')?.hasError('required')">
+                          CI/DNI requerido
+                        </mat-error>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="discount-options">
+                      <h4>Descuentos Aplicables</h4>
+                      <div class="discount-checkboxes">
+                        <mat-checkbox formControlName="isMinor">
+                          <mat-icon>child_care</mat-icon>
+                          Menor de edad (50% descuento)
+                        </mat-checkbox>
+                        <mat-checkbox formControlName="isDisabled">
+                          <mat-icon>accessible</mat-icon>
+                          Discapacitado (50% descuento)
+                        </mat-checkbox>
+                        <mat-checkbox formControlName="isSenior">
+                          <mat-icon>elderly</mat-icon>
+                          Tercera edad (50% descuento)
+                        </mat-checkbox>
+                      </div>
+                      <div class="price-preview" *ngIf="passenger.get('isMinor')?.value || passenger.get('isDisabled')?.value || passenger.get('isSenior')?.value">
+                        <span>Precio con descuento:</span>
+                        <span class="discount-price">${{ formatPrice(calculatePassengerPrice(i)) }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="step-actions">
+          <button mat-button (click)="stepper.previous()">
+            <mat-icon>arrow_back</mat-icon>
+            Volver
+          </button>
+          <button 
+            mat-flat-button 
+            color="primary" 
+            (click)="stepper.next()" 
+            [disabled]="selectedSeats.length === 0 || !passengersValid()"
+            class="continue-button">
+            <span>Continuar al Pago</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- Paso 3: Resumen y Pago -->
+    <mat-step>
+      <ng-template matStepLabel>
+        <div class="step-label">
+          <mat-icon>payment</mat-icon>
+          <span>Pago</span>
+        </div>
+      </ng-template>
+      
+      <div class="step-content">
+        <mat-card class="summary-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>receipt</mat-icon>
+              Resumen de Compra
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="summary-details">
+              <div class="summary-section">
+                <h4>Información del Viaje</h4>
+                <div class="detail-row">
+                  <span>Ruta:</span>
+                  <strong>{{ selectedTrip?.origin }} → {{ selectedTrip?.destination }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Fecha:</span>
+                  <strong>{{ searchForm.value.date | date:'fullDate' }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Hora:</span>
+                  <strong>{{ selectedTrip?.time }}</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Cooperativa:</span>
+                  <strong>{{ selectedTrip?.cooperative }}</strong>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="summary-section">
+                <h4>Pasajeros y Asientos</h4>
+                <div class="passengers-summary">
+                  <div 
+                    *ngFor="let seat of selectedSeats; let i = index" 
+                    class="passenger-summary-item">
+                    <div class="passenger-info">
+                      <mat-icon>event_seat</mat-icon>
+                      <div>
+                        <strong>{{ getPassengerName(i) }}</strong>
+                        <span class="seat-number">Asiento {{ getSeatNumber(seat) }}</span>
+                        <div class="discount-tags">
+                          <mat-chip *ngIf="getPassenger(i)?.isMinor" class="discount-chip">Menor</mat-chip>
+                          <mat-chip *ngIf="getPassenger(i)?.isDisabled" class="discount-chip">Discapacitado</mat-chip>
+                          <mat-chip *ngIf="getPassenger(i)?.isSenior" class="discount-chip">Tercera Edad</mat-chip>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="passenger-price">
+                      ${{ formatPrice(calculatePassengerPrice(i)) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="summary-section total-section">
+                <div class="total-row">
+                  <span>Subtotal:</span>
+                  <span>${{ formatPrice(getSubtotal()) }}</span>
+                </div>
+                <div class="total-row">
+                  <span>IVA (12%):</span>
+                  <span>${{ formatPrice(getTax()) }}</span>
+                </div>
+                <div class="total-row final-total">
+                  <span>TOTAL A PAGAR:</span>
+                  <span class="total-amount">${{ formatPrice(totalAmount) }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="step-actions">
+          <button mat-button (click)="stepper.previous()">
+            <mat-icon>arrow_back</mat-icon>
+            Volver
+          </button>
+          <button 
+            mat-flat-button 
+            color="primary" 
+            (click)="goToPayment()"
+            class="pay-button">
+            <mat-icon>payment</mat-icon>
+            Proceder al Pago
+          </button>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+</div>
+

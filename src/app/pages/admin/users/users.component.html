@@ -1,0 +1,165 @@
+<div class="users-page">
+  <div class="page-header">
+    <div>
+      <h1>Gestión de Usuarios</h1>
+      <p class="subtitle">Administra los usuarios del sistema</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="openCreateDialog()" class="create-btn">
+      <mat-icon>person_add</mat-icon>
+      Crear Administrador
+    </button>
+  </div>
+
+  <mat-card class="users-card">
+    <table mat-table [dataSource]="dataSource" class="users-table">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let user">
+          <div class="user-info">
+            <div class="user-avatar">{{ user.name.charAt(0) }}{{ user.last_name.charAt(0) }}</div>
+            <div>
+              <strong>{{ user.name }} {{ user.last_name }}</strong>
+              <p class="user-email">{{ user.email }}</p>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Rol</th>
+        <td mat-cell *matCellDef="let user">
+          <mat-chip [class]="'role-' + user.role">{{ getRoleLabel(user.role) }}</mat-chip>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="theme">
+        <th mat-header-cell *matHeaderCellDef>Color Personalizado</th>
+        <td mat-cell *matCellDef="let user">
+          <div class="theme-preview" *ngIf="user.theme">
+            <div class="color-dot" [style.background-color]="user.theme.primary"></div>
+            <div class="color-dot" [style.background-color]="user.theme.secondary"></div>
+            <div class="color-dot" [style.background-color]="user.theme.accent"></div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let user">
+          <button mat-icon-button 
+                  color="primary" 
+                  (click)="editUser(user)"
+                  matTooltip="Editar usuario">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button 
+                  color="accent" 
+                  (click)="customizeTheme(user)"
+                  matTooltip="Personalizar colores">
+            <mat-icon>palette</mat-icon>
+          </button>
+          <button mat-icon-button 
+                  color="warn" 
+                  (click)="deleteUser(user.id)"
+                  *ngIf="user.role !== 'superadmin'"
+                  matTooltip="Eliminar usuario">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </mat-card>
+
+  <!-- Dialog Crear/Editar Usuario -->
+  <div class="dialog-overlay" *ngIf="showUserDialog" (click)="closeUserDialog()">
+    <div class="dialog-content" (click)="$event.stopPropagation()">
+      <h2>{{ editingUser ? 'Editar' : 'Crear' }} Usuario</h2>
+      <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>DNI</mat-label>
+            <input matInput formControlName="dni" required maxlength="10">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="name" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Apellido</mat-label>
+            <input matInput formControlName="last_name" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Rol</mat-label>
+            <mat-select formControlName="role" required>
+              <mat-option value="admin">Usuario de Cooperativa (Admin)</mat-option>
+              <mat-option value="clerk">Oficinista</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="closeUserDialog()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="userForm.invalid">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dialog Personalizar Tema -->
+  <div class="dialog-overlay" *ngIf="showThemeDialog" (click)="closeThemeDialog()">
+    <div class="dialog-content theme-dialog" (click)="$event.stopPropagation()">
+      <h2>Personalizar Colores - {{ themeUser?.name }}</h2>
+      <form [formGroup]="themeForm" (ngSubmit)="saveTheme()">
+        <div class="color-pickers">
+          <div class="color-picker-item">
+            <label>Color Principal</label>
+            <div class="color-input-wrapper">
+              <input type="color" formControlName="primary" class="color-input">
+              <input matInput [value]="themeForm.value.primary" readonly>
+            </div>
+          </div>
+          <div class="color-picker-item">
+            <label>Color Secundario</label>
+            <div class="color-input-wrapper">
+              <input type="color" formControlName="secondary" class="color-input">
+              <input matInput [value]="themeForm.value.secondary" readonly>
+            </div>
+          </div>
+          <div class="color-picker-item">
+            <label>Color de Acento</label>
+            <div class="color-input-wrapper">
+              <input type="color" formControlName="accent" class="color-input">
+              <input matInput [value]="themeForm.value.accent" readonly>
+            </div>
+          </div>
+        </div>
+        <div class="theme-preview-box">
+          <div class="preview-header" [style.background-color]="themeForm.value.primary">
+            <span>Vista Previa</span>
+          </div>
+          <div class="preview-content">
+            <button class="preview-btn" [style.background-color]="themeForm.value.secondary">
+              Botón Secundario
+            </button>
+            <button class="preview-btn accent" [style.background-color]="themeForm.value.accent">
+              Botón Acento
+            </button>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="closeThemeDialog()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit">Aplicar Colores</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

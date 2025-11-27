@@ -1,31 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
+import { SidebarComponent } from '../../shared/layout/sidebar/sidebar.component';
+import { HeaderComponent } from '../../shared/layout/header/header.component';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
-  template: `
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <nav>
-          <a routerLink="/dashboard/cooperatives">Cooperativas</a>
-          <a routerLink="/dashboard/routes">Rutas</a>
-          <a routerLink="/dashboard/buses">Buses</a>
-        </nav>
-      </aside>
-      <main class="main">
-        <header class="toolbar">MoviPass - Admin</header>
-        <div class="content"><router-outlet></router-outlet></div>
-      </main>
-    </div>
-  `,
-  styles: [
-    `
-      .fill { height: 100vh }
-      .content { padding: 16px }
-    `,
-  ],
+  imports: [CommonModule, RouterModule, SidebarComponent, HeaderComponent],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.scss']
 })
-export class DashboardComponent {}
+export class DashboardComponent implements OnInit {
+  currentPageTitle = 'Dashboard';
+  sidebarOpen = false;
+
+  private pageTitles: { [key: string]: string } = {
+    '/dashboard': 'Dashboard',
+    '/dashboard/cooperatives': 'Cooperativas',
+    '/dashboard/buses': 'Buses',
+    '/dashboard/frequencies': 'Frecuencias',
+    '/dashboard/route-sheet': 'Hoja de Ruta',
+    '/dashboard/ticket-sales': 'Venta de Boletos',
+    '/dashboard/users': 'Gestión de Usuarios',
+    '/dashboard/settings': 'Configuración',
+  };
+
+  constructor(private router: Router) {}
+
+  ngOnInit() {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: any) => {
+        this.currentPageTitle = this.pageTitles[event.url] || 'Dashboard';
+      });
+  }
+
+  toggleSidebar() {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+}
