@@ -21,9 +21,17 @@
   box-sizing: border-box;
 }
 
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: 'Inter', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   margin: 0;
+  padding: 0;
   background: var(--background-color);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -168,6 +176,9 @@ body {
 }
 
 /* App global container spacing */
-.app-root {
+app-root {
   display: block;
+  margin: 0;
+  padding: 0;
+  height: 100%;
 }

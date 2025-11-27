@@ -14,17 +14,18 @@ import { filter } from 'rxjs/operators';
 })
 export class DashboardComponent implements OnInit {
   currentPageTitle = 'Dashboard';
+  currentPageIcon = 'dashboard';
   sidebarOpen = false;
 
-  private pageTitles: { [key: string]: string } = {
-    '/dashboard': 'Dashboard',
-    '/dashboard/cooperatives': 'Cooperativas',
-    '/dashboard/buses': 'Buses',
-    '/dashboard/frequencies': 'Frecuencias',
-    '/dashboard/route-sheet': 'Hoja de Ruta',
-    '/dashboard/ticket-sales': 'Venta de Boletos',
-    '/dashboard/users': 'Gestión de Usuarios',
-    '/dashboard/settings': 'Configuración',
+  private pageTitles: { [key: string]: { title: string; icon: string } } = {
+    '/dashboard': { title: 'Dashboard', icon: 'dashboard' },
+    '/dashboard/cooperatives': { title: 'Cooperativas', icon: 'business' },
+    '/dashboard/buses': { title: 'Buses', icon: 'directions_bus' },
+    '/dashboard/frequencies': { title: 'Frecuencias', icon: 'schedule' },
+    '/dashboard/route-sheet': { title: 'Hoja de Ruta', icon: 'route' },
+    '/dashboard/ticket-sales': { title: 'Venta de Boletos', icon: 'confirmation_number' },
+    '/dashboard/users': { title: 'Gestión de Usuarios', icon: 'people' },
+    '/dashboard/settings': { title: 'Configuración', icon: 'settings' },
   };
 
   constructor(private router: Router) {}
@@ -33,7 +34,9 @@ export class DashboardComponent implements OnInit {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: any) => {
-        this.currentPageTitle = this.pageTitles[event.url] || 'Dashboard';
+        const pageInfo = this.pageTitles[event.url] || { title: 'Dashboard', icon: 'dashboard' };
+        this.currentPageTitle = pageInfo.title;
+        this.currentPageIcon = pageInfo.icon;
       });
   }
 

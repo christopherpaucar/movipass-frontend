@@ -4,12 +4,13 @@ import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, MatDividerModule],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
@@ -38,6 +39,17 @@ export class HeaderComponent {
   getUserName(): string {
     if (!this.currentUser) return 'Usuario';
     return `${this.currentUser.name || ''} ${this.currentUser.last_name || ''}`.trim() || 'Usuario';
+  }
+
+  getRoleLabel(role: string): string {
+    const labels: { [key: string]: string } = {
+      'superadmin': 'Super Administrador',
+      'admin': 'Administrador',
+      'clerk': 'Oficinista',
+      'client': 'Cliente',
+      'driver': 'Chofer/Ayudante'
+    };
+    return labels[role] || role;
   }
 
   goToProfile() {
