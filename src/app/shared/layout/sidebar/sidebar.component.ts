@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -22,6 +22,7 @@ interface MenuItem {
   styleUrls: ['./sidebar.component.scss']
 })
 export class SidebarComponent implements OnInit {
+  @Output() collapsedChange = new EventEmitter<boolean>();
   collapsed = false;
   currentRoute = '';
 
@@ -46,6 +47,13 @@ export class SidebarComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    // Verificar el estado guardado del sidebar
+    const savedState = localStorage.getItem('sidebar-collapsed');
+    if (savedState === 'true') {
+      this.collapsed = true;
+    }
+    this.collapsedChange.emit(this.collapsed);
+    
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: any) => {
@@ -56,6 +64,9 @@ export class SidebarComponent implements OnInit {
   toggleCollapse() {
     this.collapsed = !this.collapsed;
     localStorage.setItem('sidebar-collapsed', this.collapsed.toString());
+    this.collapsedChange.emit(this.collapsed);
+    // Disparar evento personalizado para que app.ts lo escuche
+    window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: { collapsed: this.collapsed } }));
   }
 
   getVisibleMenuItems(): MenuItem[] {

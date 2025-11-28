@@ -1,0 +1,203 @@
+<div class="bus-layout-editor">
+  <div class="editor-container">
+    <!-- Panel de Control -->
+    <div class="control-panel">
+      <h3 class="panel-title">
+        <mat-icon>edit</mat-icon>
+        Editor de Diseño del Bus
+      </h3>
+
+      <div class="control-section">
+        <label class="control-label">Número Total de Asientos</label>
+        <input matInput type="number" [(ngModel)]="totalSeats" 
+               (blur)="onTotalSeatsBlur()" 
+               (keyup.enter)="onTotalSeatsBlur()"
+               [min]="30" [max]="80" class="control-input" />
+        <span class="input-hint" *ngIf="numFloors === 2">
+          Dos pisos: Primer piso máximo 44 asientos, segundo piso los restantes. Total máximo 80 asientos.
+        </span>
+        <span class="input-hint" *ngIf="numFloors === 1">
+          Un piso: Mínimo 30, máximo 44 asientos. Si ingresas más de 44, se creará automáticamente un segundo piso.
+        </span>
+      </div>
+
+      <div class="control-section">
+        <label class="control-label">Asientos por Fila</label>
+        <mat-select [(ngModel)]="seatsPerRow" (selectionChange)="onSeatsPerRowChange()" class="control-select">
+          <mat-option [value]="4">4 (2 + 2 con pasillo)</mat-option>
+          <mat-option [value]="3">3 (1 + 2 con pasillo)</mat-option>
+          <mat-option [value]="2">2 (1 + 1 con pasillo)</mat-option>
+        </mat-select>
+        <span class="input-hint">Distribución de asientos por fila</span>
+      </div>
+
+      <div class="control-section">
+        <label class="control-label">Número de Pisos</label>
+        <mat-select [(ngModel)]="numFloors" (selectionChange)="onNumFloorsChange()" 
+                    [disabled]="isNumFloorsDisabled()" 
+                    class="control-select">
+          <mat-option [value]="1">1 Piso (30-44 asientos)</mat-option>
+          <mat-option [value]="2">2 Pisos (60-80 asientos)</mat-option>
+        </mat-select>
+        <span class="input-hint" *ngIf="busType">
+          Se ajusta automáticamente según el tipo de bus o número de asientos
+        </span>
+        <span class="input-hint" *ngIf="!busType">
+          Si ingresas más de 44 asientos, se cambiará automáticamente a 2 pisos
+        </span>
+      </div>
+
+      <div class="control-section" *ngIf="numFloors > 1">
+        <label class="control-label">Piso Actual</label>
+        <mat-select [(ngModel)]="selectedFloor" class="control-select">
+          <mat-option *ngFor="let floor of [].constructor(numFloors); let i = index" [value]="i + 1">
+            Piso {{ i + 1 }}
+          </mat-option>
+        </mat-select>
+      </div>
+
+      <mat-divider style="margin: 16px 0;"></mat-divider>
+
+      <!-- Agregar Baño -->
+      <div class="control-section">
+        <button mat-raised-button color="accent" (click)="addBathroom()" class="control-button">
+          <mat-icon>wc</mat-icon>
+          Agregar Baño
+        </button>
+      </div>
+
+      <!-- Agregar Escalera (solo para 2 pisos) -->
+      <div class="control-section" *ngIf="numFloors === 2">
+        <button mat-raised-button color="warn" (click)="addStairs()" class="control-button">
+          <mat-icon>stairs</mat-icon>
+          Agregar Escalera
+        </button>
+      </div>
+
+      <mat-divider style="margin: 16px 0;"></mat-divider>
+
+      <!-- Cambiar Tipo de Asiento Seleccionado -->
+      <div class="control-section" *ngIf="selectedSeatForTypeChange">
+        <label class="control-label">Tipo de Asiento Seleccionado</label>
+        <div class="selected-seat-info">
+          <span>Asiento #{{ selectedSeatForTypeChange.seatNumber }}</span>
+          <mat-chip [style.background-color]="getSeatColor(selectedSeatForTypeChange.seatType)">
+            {{ getSeatTypeLabel(selectedSeatForTypeChange.seatType) }}
+          </mat-chip>
+        </div>
+        <div class="seat-type-buttons">
+          <button *ngFor="let type of seatTypes" 
+                  mat-raised-button 
+                  [color]="selectedSeatForTypeChange.seatType === type.value ? 'primary' : 'basic'"
+                  [style.background-color]="selectedSeatForTypeChange.seatType === type.value ? type.color : 'transparent'"
+                  [style.color]="selectedSeatForTypeChange.seatType === type.value ? 'white' : type.color"
+                  (click)="changeSeatType(type.value)"
+                  class="seat-type-btn">
+            {{ type.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Eliminar Elemento -->
+      <div class="control-section">
+        <button mat-raised-button color="warn" (click)="removeSelectedElement()" 
+                [disabled]="!selectedElement" class="control-button">
+          <mat-icon>delete</mat-icon>
+          Eliminar Seleccionado
+        </button>
+      </div>
+
+      <!-- Información -->
+      <div class="info-section">
+        <p class="info-text">
+          <mat-icon>info</mat-icon>
+          Haz clic en un asiento para cambiar su tipo. Arrastra baños y escaleras para moverlos.
+        </p>
+      </div>
+    </div>
+
+    <!-- Vista del Bus -->
+    <div class="bus-view">
+      <div *ngFor="let floor of [].constructor(numFloors); let i = index" 
+           class="bus-container-wrapper"
+           [class.hidden]="selectedFloor !== (i + 1)">
+        <div class="bus-container" 
+             [id]="'bus-container-' + (i + 1)"
+             [class.selected-floor]="selectedFloor === (i + 1)"
+             [style.min-height.px]="getMinHeight()">
+          
+          <!-- Cabecera del bus (solo piso 1) -->
+          <div class="bus-header" *ngIf="i === 0">
+            <div class="driver-area">
+              <mat-icon>airline_seat_recline_normal</mat-icon>
+              <span>Conductor</span>
+            </div>
+            <div class="door-area">
+              <mat-icon>exit_to_app</mat-icon>
+              <span>Puerta</span>
+            </div>
+          </div>
+
+          <!-- Pasillo visual -->
+          <div class="aisle-indicator">
+            <span>Pasillo</span>
+          </div>
+
+          <!-- Elementos del bus -->
+          <div class="bus-elements-area">
+            <div *ngFor="let element of floorElements[i + 1] || []" 
+                 class="bus-element"
+                 [class.selected]="selectedElement === element.id"
+                 [class.seat-element]="element.type === 'seat'"
+                 [style]="getElementStyle(element)"
+                 (mousedown)="onElementMouseDown($event, element)"
+                 (click)="selectElement(element.id, $event)">
+              
+              <!-- Asiento -->
+              <div *ngIf="element.type === 'seat'" class="seat-visual" 
+                   [style.background-color]="getSeatColor(element.seatType)"
+                   [style.border-color]="selectedElement === element.id ? '#1976d2' : '#B8B8B8'">
+                <svg width="50" height="45" viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="8.75" y="2.75" width="22.5" height="26.5" rx="2.25" 
+                        fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="10.25" y="11.75" width="14.5" height="5.5" rx="2.25" 
+                        transform="rotate(90 10.25 11.75)" fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="35.25" y="11.75" width="14.5" height="5.5" rx="2.25" 
+                        transform="rotate(90 35.25 11.75)" fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="8.75" y="22.75" width="22.5" height="6.5" rx="2.25" 
+                        fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+                  <text x="20" y="18" fill="#000" font-size="10" text-anchor="middle" font-weight="bold">
+                    {{ element.name }}
+                  </text>
+                </svg>
+                <div class="seat-type-badge" *ngIf="element.seatType && element.seatType !== 'normal'">
+                  {{ getSeatTypeLabel(element.seatType) }}
+                </div>
+              </div>
+
+              <!-- Baño -->
+              <div *ngIf="element.type === 'bathroom'" class="bathroom-element">
+                <svg width="60" height="52" viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="10" y="2" width="20" height="28" rx="3" fill="#FFF" stroke="#000" stroke-width="1.5"/>
+                  <circle cx="20" cy="12" r="4" fill="#000"/>
+                  <rect x="15" y="18" width="10" height="8" fill="#000"/>
+                </svg>
+              </div>
+
+              <!-- Escalera -->
+              <div *ngIf="element.type === 'stairs'" class="stairs-element">
+                <svg width="60" height="52" viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="2" width="30" height="28" rx="2" fill="#FFF" stroke="#000" stroke-width="1.5"/>
+                  <line x1="10" y1="8" x2="35" y2="8" stroke="#000" stroke-width="2"/>
+                  <line x1="10" y1="14" x2="35" y2="14" stroke="#000" stroke-width="2"/>
+                  <line x1="10" y1="20" x2="35" y2="20" stroke="#000" stroke-width="2"/>
+                  <line x1="10" y1="26" x2="35" y2="26" stroke="#000" stroke-width="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

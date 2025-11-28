@@ -1,12 +1,6 @@
 <div class="dashboard-layout">
-  <app-sidebar></app-sidebar>
-  <div class="main-content">
-    <app-header 
-      [pageTitle]="currentPageTitle" 
-      [pageIcon]="currentPageIcon"
-      [showMenuToggle]="false"
-      (toggleSidebar)="toggleSidebar()">
-    </app-header>
+  <app-sidebar (collapsedChange)="sidebarCollapsed = $event"></app-sidebar>
+  <div class="main-content" [class.sidebar-collapsed]="sidebarCollapsed">
     <div class="content-area">
       <router-outlet></router-outlet>
     </div>

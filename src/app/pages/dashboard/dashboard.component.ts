@@ -2,13 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { SidebarComponent } from '../../shared/layout/sidebar/sidebar.component';
-import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, SidebarComponent, HeaderComponent],
+  imports: [CommonModule, RouterModule, SidebarComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -16,6 +15,7 @@ export class DashboardComponent implements OnInit {
   currentPageTitle = 'Dashboard';
   currentPageIcon = 'dashboard';
   sidebarOpen = false;
+  sidebarCollapsed = false;
 
   private pageTitles: { [key: string]: { title: string; icon: string } } = {
     '/dashboard': { title: 'Dashboard', icon: 'dashboard' },
@@ -38,6 +38,10 @@ export class DashboardComponent implements OnInit {
         this.currentPageTitle = pageInfo.title;
         this.currentPageIcon = pageInfo.icon;
       });
+    
+    // Verificar estado inicial del sidebar
+    const savedState = localStorage.getItem('sidebar-collapsed');
+    this.sidebarCollapsed = savedState === 'true';
   }
 
   toggleSidebar() {

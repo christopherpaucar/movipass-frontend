@@ -35,6 +35,19 @@ export interface BusStructure {
   cooperative_id?: string;
 }
 
+export interface BusFeatures {
+  has_tv: boolean;
+  has_wifi: boolean;
+  has_air_conditioning: boolean;
+  has_bathroom: boolean;
+  bathrooms_per_floor: number;
+  has_reclining_seats: boolean;
+  has_usb_ports: boolean;
+  has_entertainment_system: boolean;
+  has_reading_lights: boolean;
+  has_curtains: boolean;
+}
+
 export interface Bus {
   id: string;
   cooperative_id: string;
@@ -49,6 +62,10 @@ export interface Bus {
   bus_structure_id: number;
   seat_configuration: SeatConfiguration;
   status: BusStatus;
+  bus_type: 'single_floor' | 'double_floor' | 'articulated';
+  bodywork_manufacturer?: string;
+  bodywork_model?: string;
+  features: BusFeatures;
   created_at: Date;
   updated_at: Date;
 }
@@ -65,6 +82,10 @@ export interface BusCreateDto {
   picture?: File;
   bus_structure_id: number;
   seat_configuration: SeatConfiguration;
+  bus_type: 'single_floor' | 'double_floor' | 'articulated';
+  bodywork_manufacturer?: string;
+  bodywork_model?: string;
+  features: BusFeatures;
 }
 
 export interface BusUpdateDto {

@@ -14,19 +14,10 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-interface BusFormData {
-  bus_number: string;
-  license_plate: string;
-  chassis_vin: string;
-  bus_manufacturer: string;
-  model: string;
-  year: number;
-  capacity: number;
-  bus_structure_id: number;
-  cooperative_id: string;
-  picture?: File;
-}
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatDividerModule } from '@angular/material/divider';
+import { BusLayoutEditorComponent, BusLayoutConfig } from '../../../shared/bus-layout-editor/bus-layout-editor.component';
 
 interface BusStructure {
   id: number;
@@ -50,7 +41,12 @@ interface BusStructure {
     MatIconModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatCheckboxModule,
+    MatExpansionModule,
+    MatDividerModule,
+    MatChipsModule,
+    BusLayoutEditorComponent
   ],
   templateUrl: './buses.component.html',
   styleUrls: ['./buses.component.scss']
@@ -65,6 +61,12 @@ export class BusesComponent implements OnInit {
   selectedImage: File | null = null;
   loading = false;
   currentYear = new Date().getFullYear();
+  busTypes = [
+    { value: 'single_floor', label: 'Un Piso', icon: 'directions_bus' },
+    { value: 'double_floor', label: 'Dos Pisos', icon: 'airport_shuttle' },
+    { value: 'articulated', label: 'Articulado', icon: 'tram' }
+  ];
+  busLayoutConfig?: BusLayoutConfig;
 
   constructor(
     private fb: FormBuilder,
@@ -73,15 +75,38 @@ export class BusesComponent implements OnInit {
     private authService: AuthService
   ) {
     this.busForm = this.fb.group({
+      // Información básica
       bus_number: ['', [Validators.required, Validators.maxLength(10)]],
       license_plate: ['', [Validators.required, Validators.maxLength(8)]],
       chassis_vin: ['', [Validators.required]],
       bus_manufacturer: ['', [Validators.required]],
       model: ['', [Validators.required]],
       year: [new Date().getFullYear(), [Validators.required, Validators.min(1990), Validators.max(this.currentYear)]],
-      capacity: [44, [Validators.required, Validators.min(1), Validators.max(60)]],
+      capacity: [44, [Validators.required]],
       bus_structure_id: ['', [Validators.required]],
-      cooperative_id: ['coop-1'] // TODO: Get from auth service
+      cooperative_id: ['coop-1'],
+      
+      // Tipo de bus y carrocería
+      bus_type: ['single_floor', [Validators.required]],
+      bodywork_manufacturer: [''],
+      bodywork_model: [''],
+      
+      // Layout del bus (se guardará como JSON)
+      bus_layout: [null],
+      
+      // Características del bus
+      features: this.fb.group({
+        has_tv: [false],
+        has_wifi: [false],
+        has_air_conditioning: [true],
+        has_bathroom: [true],
+        bathrooms_per_floor: [1, [Validators.min(0), Validators.max(3)]],
+        has_reclining_seats: [false],
+        has_usb_ports: [false],
+        has_entertainment_system: [false],
+        has_reading_lights: [false],
+        has_curtains: [true]
+      })
     });
   }
 
@@ -94,6 +119,50 @@ export class BusesComponent implements OnInit {
     }
     this.loadBuses();
     this.loadBusStructures();
+    
+    // Agregar validación dinámica según el tipo de bus
+    this.busForm.get('bus_type')?.valueChanges.subscribe(busType => {
+      this.updateCapacityValidation(busType);
+    });
+    
+    // Validación inicial
+    this.updateCapacityValidation(this.busForm.get('bus_type')?.value || 'single_floor');
+  }
+
+  updateCapacityValidation(busType: string): void {
+    const capacityControl = this.busForm.get('capacity');
+    if (!capacityControl) return;
+    
+    try {
+      if (busType === 'double_floor') {
+        // Dos pisos: 60 a 80 asientos
+        capacityControl.setValidators([
+          Validators.required,
+          Validators.min(60),
+          Validators.max(80)
+        ]);
+        if (!capacityControl.value || capacityControl.value < 60) {
+          capacityControl.setValue(60, { emitEvent: false });
+        } else if (capacityControl.value > 80) {
+          capacityControl.setValue(80, { emitEvent: false });
+        }
+      } else {
+        // Un piso: 30 a 44 asientos
+        capacityControl.setValidators([
+          Validators.required,
+          Validators.min(30),
+          Validators.max(44)
+        ]);
+        if (!capacityControl.value || capacityControl.value < 30) {
+          capacityControl.setValue(30, { emitEvent: false });
+        } else if (capacityControl.value > 44) {
+          capacityControl.setValue(44, { emitEvent: false });
+        }
+      }
+      capacityControl.updateValueAndValidity({ emitEvent: false });
+    } catch (error) {
+      console.error('Error al actualizar validación de capacidad:', error);
+    }
   }
 
   loadBuses(): void {
@@ -181,12 +250,57 @@ export class BusesComponent implements OnInit {
   }
 
   resetForm(): void {
+    const busType = this.busForm.get('bus_type')?.value || 'single_floor';
+    const defaultCapacity = busType === 'double_floor' ? 60 : 30;
+    
     this.busForm.reset({
       year: new Date().getFullYear(),
-      capacity: 44,
-      cooperative_id: 'coop-1'
+      capacity: defaultCapacity,
+      cooperative_id: 'coop-1',
+      bus_type: 'single_floor',
+      features: {
+        has_tv: false,
+        has_wifi: false,
+        has_air_conditioning: true,
+        has_bathroom: true,
+        bathrooms_per_floor: 1,
+        has_reclining_seats: false,
+        has_usb_ports: false,
+        has_entertainment_system: false,
+        has_reading_lights: false,
+        has_curtains: true
+      }
     });
     this.removeImage();
+    this.busLayoutConfig = undefined;
+  }
+
+  get featuresForm(): FormGroup {
+    return this.busForm.get('features') as FormGroup;
+  }
+
+  get busType(): string {
+    return this.busForm.get('bus_type')?.value || 'single_floor';
+  }
+
+  get hasBathroom(): boolean {
+    return this.featuresForm.get('has_bathroom')?.value || false;
+  }
+
+  get maxBathrooms(): number {
+    return this.busType === 'double_floor' ? 3 : 2;
+  }
+
+  onLayoutConfigChange(config: BusLayoutConfig) {
+    this.busLayoutConfig = config;
+    // Actualizar el número de pisos en el formulario si cambió
+    if (config.numFloors === 2 && this.busForm.get('bus_type')?.value !== 'double_floor') {
+      this.busForm.patchValue({ bus_type: 'double_floor' });
+    } else if (config.numFloors === 1 && this.busForm.get('bus_type')?.value === 'double_floor') {
+      this.busForm.patchValue({ bus_type: 'single_floor' });
+    }
+    // Guardar el layout como JSON string
+    this.busForm.patchValue({ bus_layout: JSON.stringify(config) });
   }
 
   editBus(bus: any): void {
