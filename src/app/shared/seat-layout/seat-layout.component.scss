@@ -2,7 +2,7 @@
   background: #f5f5f5;
   padding: 24px;
   border-radius: 12px;
-  max-width: 800px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -46,6 +46,13 @@
   display: flex;
   gap: 8px;
   flex: 1;
+  align-items: center;
+}
+
+.seats-left,
+.seats-right {
+  display: flex;
+  gap: 8px;
 }
 
 .seat {
@@ -112,10 +119,25 @@
 }
 
 .aisle {
-  width: 60px;
+  width: 30px;
+  min-width: 30px;
   text-align: center;
   color: #999;
   font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-left: 2px dashed #ccc;
+  border-right: 2px dashed #ccc;
+  margin: 0 8px;
+  
+  span {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
 }
 
 .legend {
@@ -164,6 +186,33 @@
   background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
+.multi-floor-layout {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 24px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.floor-section {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.floor-label {
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+  color: #667eea;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #667eea;
+}
+
 @media (max-width: 768px) {
   .seat {
     width: 40px;
@@ -173,6 +222,11 @@
 
   .seat-layout-container {
     padding: 16px;
+  }
+
+  .multi-floor-layout {
+    flex-direction: column;
+    gap: 24px;
   }
 }
 

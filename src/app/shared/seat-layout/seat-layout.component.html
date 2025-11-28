@@ -6,27 +6,150 @@
     </div>
   </div>
 
-  <div class="seat-layout">
+  <!-- Layout para un piso -->
+  <div *ngIf="!isMultiFloor" class="seat-layout">
     <div *ngFor="let row of seatRows; let rowIndex = index" class="seat-row">
       <div class="row-number">{{ rowIndex + 1 }}</div>
       <div class="seats-in-row">
-        <div
-          *ngFor="let seat of row"
-          class="seat"
-          [class.available]="seat.available && !seat.selected"
-          [class.occupied]="!seat.available"
-          [class.selected]="seat.selected"
-          [class.vip]="seat.type === 'vip'"
-          [class.semi-cama]="seat.type === 'semi-cama'"
-          (click)="onSeatClick(seat)"
-          [title]="getSeatTooltip(seat)"
-        >
-          <span class="seat-number">{{ seat.number }}</span>
-          <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+        <!-- Asientos lado izquierdo -->
+        <div class="seats-left">
+          <div
+            *ngFor="let seat of getLeftSeats(row)"
+            class="seat"
+            [class.available]="seat.available && !seat.selected"
+            [class.occupied]="!seat.available"
+            [class.selected]="seat.selected"
+            [class.vip]="seat.type === 'vip'"
+            [class.semi-cama]="seat.type === 'semi-cama'"
+            (click)="onSeatClick(seat)"
+            [title]="getSeatTooltip(seat)"
+          >
+            <span class="seat-number">{{ seat.number }}</span>
+            <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+          </div>
+        </div>
+        <!-- Pasillo -->
+        <div class="aisle">
+          <span>Pasillo</span>
+        </div>
+        <!-- Asientos lado derecho -->
+        <div class="seats-right">
+          <div
+            *ngFor="let seat of getRightSeats(row)"
+            class="seat"
+            [class.available]="seat.available && !seat.selected"
+            [class.occupied]="!seat.available"
+            [class.selected]="seat.selected"
+            [class.vip]="seat.type === 'vip'"
+            [class.semi-cama]="seat.type === 'semi-cama'"
+            (click)="onSeatClick(seat)"
+            [title]="getSeatTooltip(seat)"
+          >
+            <span class="seat-number">{{ seat.number }}</span>
+            <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+          </div>
         </div>
       </div>
-      <div class="aisle" *ngIf="rowIndex === getMiddleRow()">
-        <span>Pasillo</span>
+    </div>
+  </div>
+
+  <!-- Layout para dos pisos: primer piso izquierda, segundo piso derecha -->
+  <div *ngIf="isMultiFloor" class="multi-floor-layout">
+    <div class="floor-section">
+      <div class="floor-label">Primer Piso</div>
+      <div class="seat-layout">
+        <div *ngFor="let row of seatRows; let rowIndex = index" class="seat-row">
+          <div class="row-number">{{ rowIndex + 1 }}</div>
+          <div class="seats-in-row">
+            <!-- Asientos lado izquierdo -->
+            <div class="seats-left">
+              <div
+                *ngFor="let seat of getLeftSeats(row)"
+                class="seat"
+                [class.available]="seat.available && !seat.selected"
+                [class.occupied]="!seat.available"
+                [class.selected]="seat.selected"
+                [class.vip]="seat.type === 'vip'"
+                [class.semi-cama]="seat.type === 'semi-cama'"
+                (click)="onSeatClick(seat)"
+                [title]="getSeatTooltip(seat)"
+              >
+                <span class="seat-number">{{ seat.number }}</span>
+                <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+              </div>
+            </div>
+            <!-- Pasillo -->
+            <div class="aisle">
+              <span>Pasillo</span>
+            </div>
+            <!-- Asientos lado derecho -->
+            <div class="seats-right">
+              <div
+                *ngFor="let seat of getRightSeats(row)"
+                class="seat"
+                [class.available]="seat.available && !seat.selected"
+                [class.occupied]="!seat.available"
+                [class.selected]="seat.selected"
+                [class.vip]="seat.type === 'vip'"
+                [class.semi-cama]="seat.type === 'semi-cama'"
+                (click)="onSeatClick(seat)"
+                [title]="getSeatTooltip(seat)"
+              >
+                <span class="seat-number">{{ seat.number }}</span>
+                <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="floor-section" *ngIf="floor2Rows.length > 0">
+      <div class="floor-label">Segundo Piso</div>
+      <div class="seat-layout">
+        <div *ngFor="let row of floor2Rows; let rowIndex = index" class="seat-row">
+          <div class="row-number">{{ rowIndex + 1 }}</div>
+          <div class="seats-in-row">
+            <!-- Asientos lado izquierdo -->
+            <div class="seats-left">
+              <div
+                *ngFor="let seat of getLeftSeats(row)"
+                class="seat"
+                [class.available]="seat.available && !seat.selected"
+                [class.occupied]="!seat.available"
+                [class.selected]="seat.selected"
+                [class.vip]="seat.type === 'vip'"
+                [class.semi-cama]="seat.type === 'semi-cama'"
+                (click)="onSeatClick(seat)"
+                [title]="getSeatTooltip(seat)"
+              >
+                <span class="seat-number">{{ seat.number }}</span>
+                <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+              </div>
+            </div>
+            <!-- Pasillo -->
+            <div class="aisle">
+              <span>Pasillo</span>
+            </div>
+            <!-- Asientos lado derecho -->
+            <div class="seats-right">
+              <div
+                *ngFor="let seat of getRightSeats(row)"
+                class="seat"
+                [class.available]="seat.available && !seat.selected"
+                [class.occupied]="!seat.available"
+                [class.selected]="seat.selected"
+                [class.vip]="seat.type === 'vip'"
+                [class.semi-cama]="seat.type === 'semi-cama'"
+                (click)="onSeatClick(seat)"
+                [title]="getSeatTooltip(seat)"
+              >
+                <span class="seat-number">{{ seat.number }}</span>
+                <mat-icon *ngIf="seat.type === 'vip'" class="vip-icon">star</mat-icon>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

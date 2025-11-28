@@ -237,9 +237,12 @@ export class BusesComponent implements OnInit {
     setTimeout(() => {
       const newBus: Bus = {
         id: `bus-${Date.now()}`,
-        cooperativeId: 'coop-1',
+        cooperativeId: formData.cooperative_id || 'coop-1',
         plate: formData.license_plate,
-        model: formData.model
+        model: formData.model,
+        bus_layout: formData.bus_layout, // Guardar el layout del bus
+        capacity: formData.capacity,
+        bus_type: formData.bus_type
       };
       this.mock.addBus(newBus);
       this.snackBar.open('Bus registrado exitosamente', 'Cerrar', { duration: 3000 });
@@ -293,6 +296,11 @@ export class BusesComponent implements OnInit {
 
   onLayoutConfigChange(config: BusLayoutConfig) {
     this.busLayoutConfig = config;
+    // Guardar el layout en el formulario
+    this.busForm.patchValue({
+      bus_layout: config,
+      capacity: config.totalSeats
+    }, { emitEvent: false });
     // Actualizar el número de pisos en el formulario si cambió
     if (config.numFloors === 2 && this.busForm.get('bus_type')?.value !== 'double_floor') {
       this.busForm.patchValue({ bus_type: 'double_floor' });

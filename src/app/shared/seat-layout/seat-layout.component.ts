@@ -12,6 +12,11 @@ export interface Seat {
   column?: number;
 }
 
+export interface MultiFloorLayout {
+  floor1: Seat[][];
+  floor2?: Seat[][];
+}
+
 @Component({
   selector: 'app-seat-layout',
   standalone: true,
@@ -20,17 +25,43 @@ export interface Seat {
   styleUrls: ['./seat-layout.component.scss']
 })
 export class SeatLayoutComponent {
-  @Input() layout: Seat[][] = [];
+  @Input() layout: Seat[][] | MultiFloorLayout = [];
   @Input() selectable: boolean = true;
   @Output() seatSelected = new EventEmitter<Seat>();
   @Output() seatDeselected = new EventEmitter<Seat>();
 
+  get isMultiFloor(): boolean {
+    return typeof this.layout === 'object' && 'floor1' in this.layout;
+  }
+
   get seatRows(): Seat[][] {
-    return this.layout;
+    if (this.isMultiFloor) {
+      return (this.layout as MultiFloorLayout).floor1 || [];
+    }
+    return this.layout as Seat[][];
+  }
+
+  get floor2Rows(): Seat[][] {
+    if (this.isMultiFloor) {
+      return (this.layout as MultiFloorLayout).floor2 || [];
+    }
+    return [];
   }
 
   getMiddleRow(): number {
     return Math.floor(this.seatRows.length / 2) - 1;
+  }
+
+  getLeftSeats(row: Seat[]): Seat[] {
+    // Dividir la fila en dos: primeros asientos a la izquierda
+    const midPoint = Math.ceil(row.length / 2);
+    return row.slice(0, midPoint);
+  }
+
+  getRightSeats(row: Seat[]): Seat[] {
+    // Dividir la fila en dos: últimos asientos a la derecha
+    const midPoint = Math.ceil(row.length / 2);
+    return row.slice(midPoint);
   }
 
   onSeatClick(seat: Seat): void {
