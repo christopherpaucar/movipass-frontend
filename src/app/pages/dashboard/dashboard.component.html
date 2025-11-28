@@ -1,0 +1,9 @@
+<div class="dashboard-layout">
+  <app-sidebar (collapsedChange)="sidebarCollapsed = $event"></app-sidebar>
+  <div class="main-content" [class.sidebar-collapsed]="sidebarCollapsed">
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+

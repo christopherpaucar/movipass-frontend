@@ -1,0 +1,53 @@
+<div class="dashboard-home animate-fade-in">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <mat-icon class="header-icon">dashboard</mat-icon>
+      </div>
+      <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Resumen general del sistema</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="stats-grid">
+    <mat-card *ngFor="let stat of stats" class="stat-card" [style.border-left-color]="stat.color">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-info">
+            <h3 class="stat-title">{{ stat.title }}</h3>
+            <p class="stat-value">{{ stat.value }}</p>
+            <span class="stat-change" *ngIf="stat.change" [class.trend-up]="stat.trend === 'up'" [class.trend-down]="stat.trend === 'down'">
+              <mat-icon>{{ stat.trend === 'up' ? 'trending_up' : 'trending_down' }}</mat-icon>
+              {{ stat.change }}
+            </span>
+          </div>
+          <div class="stat-icon" [style.background-color]="stat.color + '20'">
+            <mat-icon [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="dashboard-content">
+    <mat-card class="content-card">
+      <mat-card-header>
+        <mat-card-title>Actividad Reciente</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="activity-list">
+          <div *ngFor="let activity of recentActivities" class="activity-item">
+            <mat-icon class="activity-icon">{{ activity.icon }}</mat-icon>
+            <div class="activity-info">
+              <p class="activity-text">{{ activity.text }}</p>
+              <span class="activity-time">{{ activity.time }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+

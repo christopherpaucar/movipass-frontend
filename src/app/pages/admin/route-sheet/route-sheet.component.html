@@ -1,0 +1,225 @@
+<div class="route-sheet-page animate-fade-in">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <mat-icon class="header-icon">route</mat-icon>
+      </div>
+      <div>
+        <h1>Generador de Hoja de Ruta</h1>
+        <p class="subtitle">Asigna buses a frecuencias de forma manual o automática</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="generator-container">
+    <mat-card class="generator-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>settings</mat-icon>
+          Configuración de Hoja de Ruta
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="generation-mode">
+          <h3>Modo de Generación</h3>
+          <mat-radio-group [(ngModel)]="generationMode" name="mode">
+            <mat-radio-button value="manual" class="mode-option">
+              <mat-icon>edit</mat-icon>
+              <div>
+                <strong>Manual</strong>
+                <p>Asigna buses a frecuencias manualmente</p>
+              </div>
+            </mat-radio-button>
+            <mat-radio-button value="automatic" class="mode-option">
+              <mat-icon>auto_awesome</mat-icon>
+              <div>
+                <strong>Automático</strong>
+                <p>El sistema asigna buses automáticamente</p>
+              </div>
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <form class="assignment-form">
+          <div class="form-section">
+            <h3>
+              <mat-icon>business</mat-icon>
+              Seleccionar Cooperativa
+            </h3>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Cooperativa</mat-label>
+              <mat-select [(ngModel)]="selectedCoop" name="coop" (ngModelChange)="onCoopChange()" required>
+                <mat-option *ngFor="let c of cooperatives" [value]="c.id">
+                  <div class="coop-option">
+                    <mat-icon>business</mat-icon>
+                    <span>{{ c.name }}</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>business</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="form-section" *ngIf="selectedCoop">
+            <h3>
+              <mat-icon>schedule</mat-icon>
+              Frecuencias Disponibles ({{ freqs.length }})
+            </h3>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Seleccionar Frecuencias</mat-label>
+              <mat-select multiple [(ngModel)]="selectedFreqs" name="freqs" required>
+                <mat-option *ngFor="let f of freqs" [value]="f.id">
+                  <div class="freq-option">
+                    <div class="freq-route">
+                      <span class="origin">{{ f.origin }}</span>
+                      <mat-icon>arrow_forward</mat-icon>
+                      <span class="destination">{{ f.destination }}</span>
+                    </div>
+                    <div class="freq-time">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ f.time }}</span>
+                    </div>
+                    <mat-chip *ngIf="f.stops && f.stops.length > 0" class="stops-chip">
+                      {{ f.stops.length }} parada(s)
+                    </mat-chip>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="form-section" *ngIf="selectedCoop">
+            <h3>
+              <mat-icon>directions_bus</mat-icon>
+              Buses Disponibles ({{ buses.length }})
+            </h3>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Seleccionar Buses</mat-label>
+              <mat-select multiple [(ngModel)]="selectedBuses" name="buses" required>
+                <mat-option *ngFor="let b of buses" [value]="b.id">
+                  <div class="bus-option">
+                    <mat-icon>directions_bus</mat-icon>
+                    <div>
+                      <strong>{{ b.plate }}</strong>
+                      <span class="bus-details">{{ b.model || 'Sin modelo' }}</span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              mat-flat-button 
+              color="primary" 
+              (click)="generate()"
+              [disabled]="!selectedCoop || selectedFreqs.length === 0 || selectedBuses.length === 0"
+              class="generate-button">
+              <mat-icon>{{ generationMode === 'automatic' ? 'auto_awesome' : 'edit' }}</mat-icon>
+              Generar Hoja de Ruta
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Resultados -->
+    <mat-card class="results-card animate-slide-in" *ngIf="assignments.length > 0">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>check_circle</mat-icon>
+          Hoja de Ruta Generada
+        </mat-card-title>
+        <div class="header-actions">
+          <button mat-icon-button color="primary" (click)="exportRouteSheet()" matTooltip="Exportar PDF">
+            <mat-icon>picture_as_pdf</mat-icon>
+          </button>
+          <button mat-icon-button color="accent" (click)="printRouteSheet()" matTooltip="Imprimir">
+            <mat-icon>print</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="assignments-list">
+          <div 
+            *ngFor="let assignment of assignments; let i = index" 
+            class="assignment-item animate-scale-in"
+            [style.animation-delay]="(i * 0.1) + 's'">
+            <div class="assignment-number">{{ i + 1 }}</div>
+            <div class="assignment-content">
+              <div class="assignment-route">
+                <mat-icon class="route-icon">route</mat-icon>
+                <div>
+                  <strong>{{ getFrequencyInfo(assignment.freq) }}</strong>
+                  <span class="assignment-time">{{ getFrequencyTime(assignment.freq) }}</span>
+                </div>
+              </div>
+              <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+              <div class="assignment-bus">
+                <mat-icon>directions_bus</mat-icon>
+                <div>
+                  <strong>Bus {{ getBusPlate(assignment.bus) }}</strong>
+                  <span class="bus-status">Asignado</span>
+                </div>
+              </div>
+            </div>
+            <div class="assignment-status">
+              <mat-chip class="status-chip active">Activo</mat-chip>
+            </div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="summary-footer">
+          <div class="summary-item">
+            <mat-icon>schedule</mat-icon>
+            <div>
+              <span class="summary-label">Total Frecuencias</span>
+              <span class="summary-value">{{ assignments.length }}</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <mat-icon>directions_bus</mat-icon>
+            <div>
+              <span class="summary-label">Buses Asignados</span>
+              <span class="summary-value">{{ getUniqueBuses().length }}</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <mat-icon>info</mat-icon>
+            <div>
+              <span class="summary-label">Buses sin Asignar</span>
+              <span class="summary-value warning">{{ getUnassignedBuses().length }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Advertencia de días de parada -->
+    <mat-card class="warning-card" *ngIf="assignments.length > 0 && getUnassignedBuses().length > 0">
+      <mat-card-content>
+        <div class="warning-content">
+          <mat-icon class="warning-icon">warning</mat-icon>
+          <div>
+            <h4>Atención: Días de Parada</h4>
+            <p>
+              Hay {{ getUnassignedBuses().length }} bus(es) sin asignar. 
+              Esto implica días de parada para estos vehículos.
+            </p>
+            <div class="unassigned-buses">
+              <mat-chip *ngFor="let busId of getUnassignedBuses()" class="unassigned-chip">
+                {{ getBusPlate(busId) }}
+              </mat-chip>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+

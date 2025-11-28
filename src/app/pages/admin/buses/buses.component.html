@@ -1,0 +1,393 @@
+<div class="buses-container">
+  <mat-card class="main-card">
+    <mat-card-header>
+      <div class="header-content">
+        <mat-icon class="header-icon">directions_bus</mat-icon>
+        <div>
+          <mat-card-title>Gestión de Buses</mat-card-title>
+          <mat-card-subtitle>Registra y administra la flota de vehículos con todas sus características</mat-card-subtitle>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Formulario de creación -->
+      <div class="form-section">
+        <h3 class="section-title">
+          <mat-icon>add_circle</mat-icon>
+          Registrar Nuevo Bus
+        </h3>
+
+        <form [formGroup]="busForm" (ngSubmit)="onSubmit()" class="bus-form">
+          <!-- Sección: Información Básica -->
+          <mat-expansion-panel [expanded]="true" class="form-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>info</mat-icon>
+                Información Básica
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Número de Unidad</mat-label>
+                <input matInput formControlName="bus_number" placeholder="Ej: 001" maxlength="10" />
+                <mat-icon matPrefix>confirmation_number</mat-icon>
+                <mat-error *ngIf="busForm.get('bus_number')?.hasError('required')">
+                  El número de unidad es requerido
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Placa</mat-label>
+                <input matInput formControlName="license_plate" placeholder="Ej: ABC-1234" maxlength="8" />
+                <mat-icon matPrefix>local_taxi</mat-icon>
+                <mat-error *ngIf="busForm.get('license_plate')?.hasError('required')">
+                  La placa es requerida
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Número de Chasis (VIN)</mat-label>
+                <input matInput formControlName="chassis_vin" placeholder="Ej: 1HGBH41JXMN109186" />
+                <mat-icon matPrefix>settings</mat-icon>
+                <mat-error *ngIf="busForm.get('chassis_vin')?.hasError('required')">
+                  El número de chasis es requerido
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Fabricante del Chasis</mat-label>
+                <input matInput formControlName="bus_manufacturer" placeholder="Ej: Mercedes-Benz, Volvo, Scania" />
+                <mat-icon matPrefix>precision_manufacturing</mat-icon>
+                <mat-error *ngIf="busForm.get('bus_manufacturer')?.hasError('required')">
+                  El fabricante es requerido
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Modelo del Chasis</mat-label>
+                <input matInput formControlName="model" placeholder="Ej: Sprinter, 9700, K270" />
+                <mat-icon matPrefix>category</mat-icon>
+                <mat-error *ngIf="busForm.get('model')?.hasError('required')">
+                  El modelo es requerido
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Año</mat-label>
+                <input matInput type="number" formControlName="year" placeholder="Ej: 2024" min="1990" [max]="currentYear" />
+                <mat-icon matPrefix>calendar_today</mat-icon>
+                <mat-error *ngIf="busForm.get('year')?.hasError('required')">
+                  El año es requerido
+                </mat-error>
+                <mat-error *ngIf="busForm.get('year')?.hasError('min') || busForm.get('year')?.hasError('max')">
+                  El año debe estar entre 1990 y {{ currentYear }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Sección: Tipo de Bus y Carrocería -->
+          <mat-expansion-panel class="form-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>category</mat-icon>
+                Tipo de Bus y Carrocería
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Tipo de Bus</mat-label>
+                <mat-select formControlName="bus_type" [disabled]="false">
+                  <mat-option *ngFor="let type of busTypes" [value]="type.value">
+                    <mat-icon>{{ type.icon }}</mat-icon>
+                    {{ type.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>airport_shuttle</mat-icon>
+                <mat-hint *ngIf="busForm.get('bus_type')?.value === 'double_floor'">
+                  Dos pisos: 60-80 asientos. Se reservará espacio para escaleras en el primer piso.
+                </mat-hint>
+                <mat-hint *ngIf="busForm.get('bus_type')?.value === 'single_floor'">
+                  Un piso: 30-44 asientos.
+                </mat-hint>
+                <mat-error *ngIf="busForm.get('bus_type')?.hasError('required')">
+                  El tipo de bus es requerido
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Fabricante de Carrocería</mat-label>
+                <input matInput formControlName="bodywork_manufacturer" placeholder="Ej: Comil, Caio, Marcopolo" />
+                <mat-icon matPrefix>build</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Modelo de Carrocería</mat-label>
+                <input matInput formControlName="bodywork_model" placeholder="Ej: Svelto, Vitória, Paradiso" />
+                <mat-icon matPrefix>design_services</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Sección: Características y Servicios -->
+          <mat-expansion-panel class="form-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>star</mat-icon>
+                Características y Servicios
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="features-section" [formGroup]="featuresForm">
+              <div class="features-grid">
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_tv" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>tv</mat-icon>
+                      <span>Televisión</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_wifi" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>wifi</mat-icon>
+                      <span>WiFi Gratuito</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_air_conditioning" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>ac_unit</mat-icon>
+                      <span>Aire Acondicionado</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_bathroom" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>wc</mat-icon>
+                      <span>Baño</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_reclining_seats" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>airline_seat_recline_normal</mat-icon>
+                      <span>Asientos Reclinables</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_usb_ports" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>usb</mat-icon>
+                      <span>Puertos USB</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_entertainment_system" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>movie</mat-icon>
+                      <span>Sistema de Entretenimiento</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_reading_lights" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>lightbulb</mat-icon>
+                      <span>Luces de Lectura</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+
+                <div class="feature-item">
+                  <mat-checkbox formControlName="has_curtains" color="primary">
+                    <div class="feature-content">
+                      <mat-icon>blinds</mat-icon>
+                      <span>Cortinas</span>
+                    </div>
+                  </mat-checkbox>
+                </div>
+              </div>
+
+              <mat-divider style="margin: 24px 0;"></mat-divider>
+
+              <div class="bathroom-config" *ngIf="hasBathroom">
+                <h4 class="subsection-title">
+                  <mat-icon>wc</mat-icon>
+                  Configuración de Baños
+                </h4>
+                <mat-form-field appearance="outline" class="bathroom-field">
+                  <mat-label>Baños por Piso</mat-label>
+                  <input matInput type="number" formControlName="bathrooms_per_floor" 
+                         [min]="0" [max]="maxBathrooms" />
+                  <mat-icon matPrefix>numbers</mat-icon>
+                  <mat-hint>Máximo {{ maxBathrooms }} baños por piso</mat-hint>
+                  <mat-error *ngIf="featuresForm.get('bathrooms_per_floor')?.hasError('min')">
+                    Mínimo 0 baños
+                  </mat-error>
+                  <mat-error *ngIf="featuresForm.get('bathrooms_per_floor')?.hasError('max')">
+                    Máximo {{ maxBathrooms }} baños por piso
+                  </mat-error>
+                </mat-form-field>
+                <div class="bathroom-info">
+                  <mat-icon>info</mat-icon>
+                  <span *ngIf="busType === 'double_floor'">
+                    Este bus tiene dos pisos. Puede tener hasta {{ maxBathrooms }} baños por piso.
+                  </span>
+                  <span *ngIf="busType !== 'double_floor'">
+                    Este bus tiene un solo piso. Puede tener hasta {{ maxBathrooms }} baños.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Sección: Diseño Visual del Bus -->
+          <mat-expansion-panel class="form-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>view_module</mat-icon>
+                Diseño Visual del Bus
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="layout-editor-section">
+              <p class="section-description">
+                Diseña la distribución de asientos, baños y escaleras del bus. 
+                Puedes arrastrar los elementos para posicionarlos donde desees.
+              </p>
+              <app-bus-layout-editor 
+                [initialConfig]="busLayoutConfig || undefined"
+                [capacity]="busForm.get('capacity')?.value"
+                [busType]="busForm.get('bus_type')?.value"
+                (configChange)="onLayoutConfigChange($event)">
+              </app-bus-layout-editor>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Sección: Imagen del Bus -->
+          <mat-expansion-panel class="form-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>image</mat-icon>
+                Imagen del Bus
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="image-upload-section">
+              <div class="image-preview-container">
+                <div *ngIf="imagePreview" class="image-preview">
+                  <img [src]="imagePreview" alt="Preview" />
+                  <button type="button" mat-icon-button (click)="removeImage()" class="remove-btn">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+                <div *ngIf="!imagePreview" class="upload-placeholder">
+                  <mat-icon>cloud_upload</mat-icon>
+                  <p>Haz clic para seleccionar una imagen</p>
+                  <span class="upload-hint">Formatos: JPG, PNG, WEBP (Máx. 5MB)</span>
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onImageSelected($event)"
+                  class="file-input"
+                  #fileInput
+                />
+              </div>
+            </div>
+          </mat-expansion-panel>
+
+          <div class="form-actions">
+            <button mat-raised-button type="button" (click)="resetForm()" [disabled]="loading">
+              <mat-icon>refresh</mat-icon>
+              Limpiar
+            </button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="busForm.invalid || loading">
+              <mat-icon *ngIf="!loading">save</mat-icon>
+              <mat-spinner *ngIf="loading" diameter="20" class="inline-spinner"></mat-spinner>
+              {{ loading ? 'Guardando...' : 'Registrar Bus' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de buses -->
+      <div class="list-section">
+        <h3 class="section-title">
+          <mat-icon>list</mat-icon>
+          Buses Registrados
+        </h3>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" class="buses-table">
+            <ng-container matColumnDef="bus_number">
+              <th mat-header-cell *matHeaderCellDef>N° Unidad</th>
+              <td mat-cell *matCellDef="let bus">{{ bus.bus_number || 'N/A' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="license_plate">
+              <th mat-header-cell *matHeaderCellDef>Placa</th>
+              <td mat-cell *matCellDef="let bus">
+                <span class="chip">{{ bus.license_plate }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="bus_manufacturer">
+              <th mat-header-cell *matHeaderCellDef>Fabricante</th>
+              <td mat-cell *matCellDef="let bus">{{ bus.bus_manufacturer || 'N/A' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Modelo</th>
+              <td mat-cell *matCellDef="let bus">{{ bus.model || 'N/A' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="year">
+              <th mat-header-cell *matHeaderCellDef>Año</th>
+              <td mat-cell *matCellDef="let bus">{{ bus.year || 'N/A' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="capacity">
+              <th mat-header-cell *matHeaderCellDef>Capacidad</th>
+              <td mat-cell *matCellDef="let bus">
+                <span class="chip accent">{{ bus.capacity || 0 }} asientos</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Acciones</th>
+              <td mat-cell *matCellDef="let bus">
+                <button mat-icon-button color="primary" matTooltip="Editar" (click)="editBus(bus)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="deleteBus(bus)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

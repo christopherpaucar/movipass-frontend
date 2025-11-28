@@ -1,0 +1,52 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <div class="login-header">
+      <div class="logo">🚌</div>
+      <h1>MoviPass</h1>
+      <p>Iniciar Sesión</p>
+    </div>
+    
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput 
+               type="email" 
+               [(ngModel)]="email" 
+               name="email" 
+               required
+               placeholder="usuario@ejemplo.com">
+        <mat-icon matSuffix>email</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput 
+               type="password" 
+               [(ngModel)]="password" 
+               name="password" 
+               required
+               placeholder="••••••••">
+        <mat-icon matSuffix>lock</mat-icon>
+      </mat-form-field>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button mat-flat-button 
+              color="primary" 
+              type="submit" 
+              class="login-button"
+              [disabled]="loading">
+        <mat-spinner diameter="20" *ngIf="loading" class="spinner"></mat-spinner>
+        <span *ngIf="!loading">Ingresar</span>
+        <span *ngIf="loading">Ingresando...</span>
+      </button>
+
+      <div class="login-hint">
+        <p><strong>Modo Visual:</strong> Ingresa cualquier email y contraseña para continuar</p>
+      </div>
+    </form>
+  </mat-card>
+</div>
+
